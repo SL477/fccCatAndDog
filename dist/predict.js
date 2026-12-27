@@ -36,39 +36,28 @@ export default async function predict(pic, model) {
 
   let ex;
   let p;
-  try{
-  // Create a tensor from raw pixel data and normalize/expand dimensions
-  ex = tensor3d(new Float32Array(data), [160, 160, 3], 'float32').expandDims(0);
+  try {
+    // Create a tensor from raw pixel data and normalize/expand dimensions
+    ex = tensor3d(new Float32Array(data), [160, 160, 3], 'float32').expandDims(0);
 
-  p = model.predict(ex);
-  const predictions = Array.from(await p.data())
+    p = model.predict(ex);
+    const predictions = Array.from(await p.data());
 
-  // Clean up tensors to prevent memory leaks in Node.js
-  ex.dispose();
-  p.dispose();
-  console.log('predictions', predictions)
+    // Clean up tensors to prevent memory leaks in Node.js
+    ex.dispose();
+    p.dispose();
 
-  const cat = predictions[0];
-  const dog = predictions[1];
-  const ret = {
-    error: false,
-    cat: cat,
-    dog: dog,
-    classification: cat >= 0.5 ? 'Cat' : dog >= 0.5 ? 'Dog' : 'Neither',
-  };
-  return ret;
-} finally {
-  ex?.dispose();
-  p?.dispose();
-}
-}
-
-/**
- * Replace the [, ] and , in the returned string and converts to a number
- * @param {string} prediction 
- * @returns {number}
- */
-function SortOutPrediction(prediction) {
-  // eslint-disable-next-line no-useless-escape
-  return Number(prediction.replace(/[\]\[,]/g, ''));
+    const cat = predictions[0];
+    const dog = predictions[1];
+    const ret = {
+      error: false,
+      cat: cat,
+      dog: dog,
+      classification: cat >= 0.5 ? 'Cat' : dog >= 0.5 ? 'Dog' : 'Neither',
+    };
+    return ret;
+  } finally {
+    ex?.dispose();
+    p?.dispose();
+  }
 }
