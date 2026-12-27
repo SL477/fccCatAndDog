@@ -1,13 +1,18 @@
 import express from 'express';
+import '@tensorflow/tfjs-backend-wasm';
 import { modelLoader } from './modelHelper.js';
 import predict from './predict.js';
 import path from 'path';
+import { setBackend, ready } from '@tensorflow/tfjs';
 
 const app = express();
 const port = process.env.PORT || 3001;
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+await setBackend('wasm');
+await ready();
 
 // return the static files
 app.use(express.static(path.join(process.cwd(), 'views')));
@@ -38,8 +43,21 @@ app.get('/summary', async (req, res) => {
  * Get the predictions
  */
 app.post('/predict', async (req, res) => {
+  const pic = req.body?.pic;
+  if (typeof pic !== 'string' || pic.length === 0) {
+    return res.status(400).json({ classification: 'error', error: true, cat: 0, dog: 0 });
+  }
+
+  const [header, payload] = pic.includes(',') ? pic.split(',', 2) : [null, pic];
+  const byteLength = Buffer.byteLength(payload, 'base64');
+  console.log('predict payload:', { header, base64Length: payload.length, byteLength });
+
+  if (byteLength === 0) {
+    return res.status(400).json({ classification: 'error', error: true, cat: 0, dog: 0 });
+  }
   try {
-    res.json(await predict(req.body.pic, model));
+    const result = await predict(payload, model);
+    return res.json(result);
   }
   catch (e) {
     console.log('post predict', e);

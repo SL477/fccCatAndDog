@@ -5,7 +5,8 @@
   "main": "dist/server.js",
   "scripts": {
     "test": "node --test --test-concurrency=1",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "lint": "eslint ."
   },
   "repository": {
     "type": "git",
@@ -24,12 +25,17 @@
   },
   "homepage": "https://github.com/SL477/fccCatAndDog#readme",
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.6",
-    "eslint": "^10.12.0"
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   },
   "dependencies": {
-    "@tensorflow/tfjs-node": "^4.22.0",
-    "express": "^5.3.0"
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "express": "^5.3.0",
+    "sharp": "^0.35.6"
   },
   "type": "module"
 }
